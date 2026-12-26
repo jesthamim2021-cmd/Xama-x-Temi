@@ -128,8 +128,17 @@ local function Init()
         Snowflakes[flake]={speed=math.random(10,28)/100,drift=math.random(-12,12)/100,t=math.random()*10}
     end
     local Header=Panel(Frame,"Header",UDim2.fromOffset(0,0),UDim2.new(1,0,0,42),Theme.BGHeader,4)
-    local icon=Label(Header,"[X]",UDim2.fromOffset(34,42),UDim2.fromOffset(12,0),13,Theme.Text)
-    icon.TextXAlignment=Enum.TextXAlignment.Center Glow(icon,Theme.Accent,Color3.fromRGB(190,225,255),1.8)
+    local icon=Instance.new("ImageLabel")
+    icon.Name="HeaderLogo"
+    icon.Position=UDim2.fromOffset(10,5)
+    icon.Size=UDim2.fromOffset(32,32)
+    icon.BackgroundColor3=Color3.fromRGB(22,22,25)
+    icon.BorderSizePixel=0
+    icon.Image="rbxthumb://type=Asset&id=87617058466375&w=420&h=420"
+    icon.ScaleType=Enum.ScaleType.Fit
+    icon.ZIndex=6
+    icon.Parent=Header
+    Corner(icon,8)
     local title=Label(Header,"XAMA x Kingtemi123 Bounty Hunt",UDim2.new(1,-150,1,0),UDim2.fromOffset(52,0),13)
     Glow(title,Theme.Text,Theme.Accent,1.3)
     local MinimizeButton=Button(Header,"—",UDim2.new(1,-76,0,6),UDim2.fromOffset(34,30),Theme.PanelAlt,6)
@@ -143,14 +152,14 @@ local function Init()
     Label(Sidebar,"MENU",UDim2.new(1,-24,0,24),UDim2.fromOffset(14,16),10,Theme.SubText)
     local function Nav(text,symbol,y)
         local b=Button(Sidebar,"",UDim2.fromOffset(9,y),UDim2.new(1,-19,0,34),Color3.fromRGB(28,28,35))
-        Label(b,symbol,UDim2.fromOffset(22,34),UDim2.fromOffset(5,0),15,Theme.Accent,Enum.Font.Code,Enum.TextXAlignment.Center)
+        Label(b,symbol,UDim2.fromOffset(30,34),UDim2.fromOffset(2,0),text=="CHRISTMAS EVENT" and 12 or 16,Theme.Text,Enum.Font.GothamBold,Enum.TextXAlignment.Center)
         local l=Label(b,text,UDim2.new(1,-44,1,0),UDim2.fromOffset(36,0),text=="CHRISTMAS EVENT" and 10 or 12,Theme.SubText)
         Glow(l,Theme.Text,Theme.Accent,1.5)
         return b,l
     end
-    local MainTab,mainTabLabel=Nav("MAIN","◇",48)
-    local EventTab,eventTabLabel=Nav("CHRISTMAS EVENT","❄",88)
-    local ExtraTab,extraTabLabel=Nav("EXTRA","◎",128)
+    local MainTab,mainTabLabel=Nav("MAIN","愛",48)
+    local EventTab,eventTabLabel=Nav("CHRISTMAS EVENT",".˚❆",88)
+    local ExtraTab,extraTabLabel=Nav("EXTRA","✚",128)
     local MainPanel=Panel(Frame,"MainPanel",UDim2.fromOffset(168,42),UDim2.new(1,-168,1,-42),Theme.BG,3)
     MainPanel.BackgroundTransparency=1
     local SelectorRow=Panel(MainPanel,"Selector",UDim2.fromOffset(20,38),UDim2.new(1,-40,0,40),Theme.Panel,4)
@@ -179,8 +188,9 @@ local function Init()
     Padding.PaddingRight=UDim.new(0,6) Padding.PaddingBottom=UDim.new(0,6)
     Padding.Parent=PlayerList
     local Status=Label(MainPanel,"Yo Select a player",UDim2.new(1,-40,0,18),UDim2.fromOffset(22,265),10,Theme.SubText)
-    Glow(Status,Theme.SubText,Theme.Accent,1.1)
+    Status.Visible=false
     local SecondaryStatus=Label(MainPanel,"Nil",UDim2.new(1,-40,0,18),UDim2.fromOffset(22,283),10,Color3.fromRGB(125,130,142))
+    SecondaryStatus.Visible=false
     local function ToggleRow(parent,y,text,accent)
         local b=Button(parent,"",UDim2.fromOffset(20,y),UDim2.new(1,-40,0,38),Theme.Panel,4)
         Stroke(b) Label(b,"◇",UDim2.fromOffset(28,38),UDim2.fromOffset(8,0),15,Theme.Text,Enum.Font.Code,Enum.TextXAlignment.Center)
@@ -197,9 +207,26 @@ local function Init()
     local function Action(text,pos,size,color)
         local b=Button(MainPanel,text,pos,size,color) Stroke(b,Color3.fromRGB(65,65,74)) return b
     end
-    local FollowButton=Action("> FOLLOW",UDim2.fromOffset(20,356),UDim2.new(0.333,-20,0,38),Color3.fromRGB(39,61,52))
-    local SpectateButton=Action("◎ SPECTATE",UDim2.new(0.333,6,0,356),UDim2.new(0.333,-16,0,38),Theme.PanelAlt)
-    local StopButton=Action("[] STOP",UDim2.new(0.666,-4,0,356),UDim2.new(0.334,-16,0,38),Color3.fromRGB(62,39,42))
+    local FollowButton=Action("> FOLLOW",UDim2.fromOffset(20,356),UDim2.new(0.333,-20,0,38),Color3.fromRGB(14,14,16))
+    local SpectateButton=Action("◎ SPECTATE",UDim2.new(0.333,6,0,356),UDim2.new(0.333,-16,0,38),Color3.fromRGB(14,14,16))
+    local StopButton=Action("[] STOP",UDim2.new(0.666,-4,0,356),UDim2.new(0.334,-16,0,38),Color3.fromRGB(14,14,16))
+    local animatedBorders={}
+    for _,button in ipairs({FollowButton,SpectateButton,StopButton}) do
+        button.TextColor3=Color3.fromRGB(245,245,245)
+        local outline=button:FindFirstChildOfClass("UIStroke")
+        outline.Color=Color3.new(1,1,1)
+        outline.Thickness=1.8
+        outline.Transparency=0
+        local shine=Instance.new("UIGradient")
+        shine.Color=ColorSequence.new({
+            ColorSequenceKeypoint.new(0,Color3.fromRGB(80,80,80)),
+            ColorSequenceKeypoint.new(0.35,Color3.fromRGB(255,255,255)),
+            ColorSequenceKeypoint.new(0.65,Color3.fromRGB(190,190,190)),
+            ColorSequenceKeypoint.new(1,Color3.fromRGB(80,80,80))
+        })
+        shine.Parent=outline
+        table.insert(animatedBorders,{stroke=outline,gradient=shine})
+    end
 
     local EventPanel=Panel(Frame,"ChristmasEventPanel",UDim2.fromOffset(168,42),UDim2.new(1,-168,1,-42),Theme.BG,3)
     EventPanel.BackgroundTransparency=1 EventPanel.Visible=false
@@ -271,7 +298,7 @@ local function Init()
         LockedRoot=nil
     end
     local function ResetCameraToSelf()
-        Spectating=false SpectateButton.BackgroundColor3=Theme.PanelAlt
+        Spectating=false SpectateButton.BackgroundColor3=Color3.fromRGB(14,14,16)
         local cam=workspace.CurrentCamera
         local hum=LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
         if cam and hum then cam.CameraType=Enum.CameraType.Custom cam.CameraSubject=hum end
@@ -293,7 +320,7 @@ local function Init()
     end
     local function StopMotion()
         Following=false SafeRising=false StopGiftTween() CancelActiveTween()
-        FollowButton.BackgroundColor3=Color3.fromRGB(39,61,52)
+        FollowButton.BackgroundColor3=Color3.fromRGB(14,14,16)
         ReleaseLockedRoot() SetCharacterNoclip(false)
     end
     local function GetNearestGiftBox(pos)
@@ -342,7 +369,7 @@ local function Init()
     local function SetAutoGiftTween(enabled)
         if enabled then
             Following=false SafeRising=false ReleaseLockedRoot()
-            FollowButton.BackgroundColor3=Color3.fromRGB(39,61,52)
+            FollowButton.BackgroundColor3=Color3.fromRGB(14,14,16)
             AutoGiftTween=true ToggleVisual(AutoGiftState,GiftTrack,GiftKnob,true,Theme.Good)
             SetCharacterNoclip(true) RunGiftAutoTween()
         else
@@ -421,7 +448,7 @@ local function Init()
         SafeMode=enabled ToggleVisual(SafeModeState,SwitchTrack,SwitchKnob,enabled,Theme.Accent)
         if enabled then
             Following=false StopGiftTween() CancelActiveTween()
-            FollowButton.BackgroundColor3=Color3.fromRGB(39,61,52)
+            FollowButton.BackgroundColor3=Color3.fromRGB(14,14,16)
             SafeRising=true SetCharacterNoclip(true)
             Status.Text="STATUS / Safe Mode ON" SecondaryStatus.Text="SYSTEM / Rising mode + noclip active"
         else
@@ -437,7 +464,7 @@ local function Init()
         end
         SafeRising=false StopGiftTween() ReleaseLockedRoot()
         Following=true SetCharacterNoclip(true)
-        FollowButton.BackgroundColor3=Theme.Good
+        FollowButton.BackgroundColor3=Color3.fromRGB(14,14,16)
         Status.Text="STATUS / Following: "..SelectedPlayer.Name
         SecondaryStatus.Text="SYSTEM / Smooth tween follow active"
     end
@@ -451,7 +478,7 @@ local function Init()
         local cam=workspace.CurrentCamera
         if hum and cam then
             if FOVLock then SetFOVLock(false) end
-            Spectating=true SpectateButton.BackgroundColor3=Theme.Accent
+            Spectating=true SpectateButton.BackgroundColor3=Color3.fromRGB(14,14,16)
             cam.CameraType=Enum.CameraType.Custom cam.CameraSubject=hum
             Status.Text="STATUS / Spectating: "..SelectedPlayer.Name
             SecondaryStatus.Text="SYSTEM / Click SPECTATE again to return"
@@ -507,6 +534,12 @@ local function Init()
     local glowClock=0
     local heartbeatConn=RunService.Heartbeat:Connect(function(dt)
         dt=math.min(dt,0.05) glowClock+=dt
+        for index,item in ipairs(animatedBorders) do
+            local t=glowClock*2.2+index*1.5
+            item.gradient.Rotation=(t*55)%360
+            item.gradient.Offset=Vector2.new(math.sin(t)*0.65,0)
+            item.stroke.Thickness=1.6+0.6*(0.5+0.5*math.sin(t*1.8))
+        end
         for _,item in ipairs(glows) do
             local wave=math.sin(glowClock*item.speed+item.phase)
             item.gradient.Offset=Vector2.new(wave*0.75,0)
