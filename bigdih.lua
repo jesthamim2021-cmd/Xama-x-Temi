@@ -256,6 +256,68 @@ local function Init()
         track.BackgroundColor3=on and color or Color3.fromRGB(62,62,71)
         knob.Position=UDim2.fromOffset(on and 22 or 2,2)
     end
+    local RemoveLagButton,RemoveLagState,LagTrack,LagKnob=ToggleRow(ExtraPanel,114,"REMOVE LAG",Theme.Text)
+    RemoveLagButton.Size=UDim2.new(1,-40,0,44)
+    local ServerHopButton=Button(ExtraPanel,"↻ SERVER HOP",UDim2.fromOffset(20,174),UDim2.new(1,-40,0,44),Color3.fromRGB(14,14,16),5)
+    Stroke(ServerHopButton,Color3.fromRGB(185,185,185),1.4)
+    ServerHopButton.TextColor3=Color3.fromRGB(245,245,245)
+    local TeleportService=game:GetService("TeleportService")
+    local RemoveLag=false
+    local OriginalParts={}
+    local LagAddedConn=nil
+    local function OptimizePart(part)
+        if not part:IsA("BasePart") or OriginalParts[part] then return end
+        if LocalPlayer.Character and part:IsDescendantOf(LocalPlayer.Character) then return end
+        local model=part:FindFirstAncestorOfClass("Model")
+        if model and Players:GetPlayerFromCharacter(model) then return end
+        OriginalParts[part]={material=part.Material,color=part.Color,reflectance=part.Reflectance}
+        part.Material=Enum.Material.Plastic
+        part.Color=Color3.fromRGB(125,125,125)
+        part.Reflectance=0
+    end
+    local function SetRemoveLag(enabled)
+        RemoveLag=enabled
+        ToggleVisual(RemoveLagState,LagTrack,LagKnob,enabled,Theme.Text)
+        if enabled then
+            for _,obj in ipairs(workspace:GetDescendants()) do OptimizePart(obj) end
+            LagAddedConn=workspace.DescendantAdded:Connect(function(obj)
+                if RemoveLag then OptimizePart(obj) end
+            end)
+        else
+            if LagAddedConn then LagAddedConn:Disconnect() LagAddedConn=nil end
+            for part,original in pairs(OriginalParts) do
+                if part and part.Parent then
+                    part.Material=original.material
+                    part.Color=original.color
+                    part.Reflectance=original.reflectance
+                end
+            end
+            table.clear(OriginalParts)
+        end
+    end
+    RemoveLagButton.MouseButton1Click:Connect(function() SetRemoveLag(not RemoveLag) end)
+    local hopping=false
+    ServerHopButton.MouseButton1Click:Connect(function()
+        if hopping then return end
+        hopping=true
+        ServerHopButton.Text="↻ JOINING SERVER..."
+        task.spawn(function()
+            local ok,err=pcall(function()
+                TeleportService:TeleportAsync(game.PlaceId,{LocalPlayer})
+            end)
+            if not ok then
+                warn("[XAMA] Server hop failed: "..tostring(err))
+                ServerHopButton.Text="SERVER HOP FAILED - RETRY"
+                hopping=false
+            end
+        end)
+    end)
+    TeleportService.TeleportInitFailed:Connect(function(player)
+        if player==LocalPlayer and GUI.Parent then
+            hopping=false
+            ServerHopButton.Text="SERVER HOP FAILED - RETRY"
+        end
+    end)
     local minimized=false
     local function SetTab(tab)
         ActiveTab=tab
@@ -628,6 +690,7 @@ local function Init()
         RunService:UnbindFromRenderStep(renderName)
         heartbeatConn:Disconnect() characterConn:Disconnect() addedConn:Disconnect() removedConn:Disconnect()
         dragChangedConn:Disconnect() dragEndedConn:Disconnect()
+        SetRemoveLag(false)
         ESPFolder:Destroy() GUI:Destroy()
     end)
     local finalSize=Frame.Size Frame.Size=UDim2.fromOffset(0,0)
