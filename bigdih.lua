@@ -6,7 +6,7 @@ local LocalPlayer = Players.LocalPlayer
 if not LocalPlayer then warn("[Daddy Temi x Xama] Use a LocalScript in StarterPlayerScripts") return end
 
 local function Init()
-local FOLLOW_SPEED_NORMAL, FOLLOW_SPEED_SAFE, SAFE_RISE_SPEED = 75, 42, 75
+local FOLLOW_SPEED_NORMAL, FOLLOW_SPEED_SAFE, SAFE_RISE_SPEED = 30, 30, 30
     local GIFT_PART_NAME, GROUND_OFFSET, ESP_HEIGHT_OFFSET = "ChristmasGiftBox", 2, 5.5
     local STATS_RATE, SNOWFLAKE_COUNT = 0.5, 26
     local Theme = {
