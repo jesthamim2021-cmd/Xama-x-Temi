@@ -158,7 +158,7 @@ local function Init()
         return b,l
     end
     local MainTab,mainTabLabel=Nav("MAIN","愛",48)
-    local EventTab,eventTabLabel=Nav("CHRISTMAS EVENT",".˚❆",88)
+    local EventTab,eventTabLabel=Nav("CHRISTMAS EVENT","❅",88)
     local ExtraTab,extraTabLabel=Nav("EXTRA","✚",128)
     local MainPanel=Panel(Frame,"MainPanel",UDim2.fromOffset(168,42),UDim2.new(1,-168,1,-42),Theme.BG,3)
     MainPanel.BackgroundTransparency=1
