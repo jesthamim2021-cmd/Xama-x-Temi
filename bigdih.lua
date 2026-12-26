@@ -6,7 +6,7 @@ local LocalPlayer = Players.LocalPlayer
 if not LocalPlayer then warn("[Daddy Temi x Xama] Use a LocalScript in StarterPlayerScripts") return end
 
 local function Init()
-local FOLLOW_SPEED_NORMAL, FOLLOW_SPEED_SAFE, SAFE_RISE_SPEED = 30, 30, 30
+    local FOLLOW_SPEED_NORMAL, FOLLOW_SPEED_SAFE, SAFE_RISE_SPEED = 215, 175, 215
     local GIFT_PART_NAME, GROUND_OFFSET, ESP_HEIGHT_OFFSET = "ChristmasGiftBox", 2, 5.5
     local STATS_RATE, SNOWFLAKE_COUNT = 0.5, 26
     local Theme = {
@@ -417,7 +417,7 @@ local FOLLOW_SPEED_NORMAL, FOLLOW_SPEED_SAFE, SAFE_RISE_SPEED = 30, 30, 30
                 GiftStatus.Text="GIFT STATUS / Tweening ("..speed.." spd)"
                 GiftCountLabel.Text="NEAREST / "..math.floor(dist).." studs"
                 CancelActiveTween()
-                local tween=TweenService:Create(root,TweenInfo.new(math.max(dist/math.max(speed,1),0.05),Enum.EasingStyle.Linear),{CFrame=CFrame.new(pos,gift.Position)})
+                local tween=TweenService:Create(root,TweenInfo.new(math.max(dist/math.max(speed,1),0.08),Enum.EasingStyle.Linear),{CFrame=CFrame.new(pos,gift.Position)})
                 ActiveTween=tween ActiveTweenTargetPos=pos tween:Play() tween.Completed:Wait()
                 if ActiveTween==tween then ActiveTween=nil ActiveTweenTargetPos=nil end
                 task.wait(0.15)
@@ -640,11 +640,13 @@ local FOLLOW_SPEED_NORMAL, FOLLOW_SPEED_SAFE, SAFE_RISE_SPEED = 30, 30, 30
             local destination=targetRoot.Position+Vector3.new(0,GROUND_OFFSET,0)
             local distance=(destination-ownRoot.Position).Magnitude
             if distance>1.5 then
-                local needs=(not ActiveTween) or ActiveTween.PlaybackState~=Enum.PlaybackState.Playing or not ActiveTweenTargetPos or (ActiveTweenTargetPos-destination).Magnitude>6
-                if needs then
+                local tweenStillRunning = ActiveTween and ActiveTween.PlaybackState==Enum.PlaybackState.Playing
+                if not tweenStillRunning then
                     CancelActiveTween()
                     local speed=SafeMode and FOLLOW_SPEED_SAFE or FOLLOW_SPEED_NORMAL
-                    local duration=math.clamp(distance/math.max(speed,1),0.08,2.5)
+                    -- Keep the configured movement speed over the full distance.
+                    -- Do not cap long tweens or restart them every frame as the target moves.
+                    local duration=math.max(distance/math.max(speed,1),0.08)
                     ActiveTweenTargetPos=destination
                     ActiveTween=TweenService:Create(ownRoot,TweenInfo.new(duration,Enum.EasingStyle.Linear),{CFrame=CFrame.new(destination,targetRoot.Position)})
                     ActiveTween:Play()
